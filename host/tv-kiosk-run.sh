@@ -14,30 +14,44 @@ PROFILE_DIR="$HOME/.local/share/tv-hub/$(basename "$BROWSER_BIN")"
 
 mkdir -p "$PROFILE_DIR"
 
-# Brave shows a P3A analytics notice bar on first run: it is browser UI,
-# unreachable by the virtual pointer, and it never times out. Acknowledge
-# it and switch the analytics off in Local State before launch (safe: the
-# browser is not running yet at this point).
-case "$BROWSER_BIN" in
-    *brave*)
-        python3 - "$PROFILE_DIR/Local State" <<'PY'
+# Browser-UI bubbles are unreachable by the virtual pointer and never time
+# out on a TV. Pre-answer them in the profile before launch (safe: the
+# browser is not running yet): Brave's P3A analytics notice, Brave's
+# Widevine opt-in (so DRM sites just work), save-password offers and
+# notification permission prompts for every profile.
+python3 - "$PROFILE_DIR" <<'PY'
 import json, sys
-path = sys.argv[1]
-try:
-    with open(path) as f:
-        data = json.load(f)
-except (FileNotFoundError, json.JSONDecodeError):
-    data = {}
-brave = data.setdefault('brave', {})
-p3a = brave.setdefault('p3a', {})
-p3a['enabled'] = False
-p3a['notice_acknowledged'] = True
-brave.setdefault('stats', {})['reporting_enabled'] = False
-with open(path, 'w') as f:
-    json.dump(data, f)
+from pathlib import Path
+
+base = Path(sys.argv[1])
+
+def patch(path, mutate):
+    try:
+        data = json.loads(path.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        data = {}
+    mutate(data)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data))
+
+def local_state(data):
+    brave = data.setdefault('brave', {})
+    p3a = brave.setdefault('p3a', {})
+    p3a['enabled'] = False
+    p3a['notice_acknowledged'] = True
+    brave.setdefault('stats', {})['reporting_enabled'] = False
+    data.setdefault('widevine', {})['opted_in'] = True
+
+def prefs(data):
+    data['credentials_enable_service'] = False
+    profile = data.setdefault('profile', {})
+    profile['password_manager_enabled'] = False
+    profile.setdefault('default_content_setting_values', {})['notifications'] = 2
+
+patch(base / 'Local State', local_state)
+for p in base.glob('*/Preferences'):
+    patch(p, prefs)
 PY
-        ;;
-esac
 
 # Wait for the control server (max 30s), then start anyway: the server
 # self-heals via CDP and navigates us to the launcher once it is up.

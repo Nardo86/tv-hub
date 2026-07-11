@@ -288,13 +288,21 @@ tv.on('disconnected', () => {
   log('kiosk scollegato, riprovo…');
   broadcastState();
 });
+// popup adopted by the single-window policy: reopen its URL in the main
+// page so the right per-site user agent gets applied too
+tv.on('popup', (url) => {
+  log(`popup adottato: ${url}`);
+  openUrl(url).catch((err) => log(`popup: ${err.message}`));
+});
 tv.start();
 idle.start();
 
-// Keep lastUrl in sync with in-site navigation the server didn't drive.
+// Keep lastUrl in sync with in-site navigation the server didn't drive,
+// and the pointer clamp in sync with the real window size.
 setInterval(async () => {
   if (!tv.connected) return;
   try {
+    await tv.refreshViewport();
     const url = await tv.currentUrl();
     if (url && url !== lastUrl) {
       lastUrl = url;

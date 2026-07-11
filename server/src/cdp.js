@@ -113,12 +113,27 @@ export class TvBrowser extends EventEmitter {
       // virtual cursor: auto-inject on future documents + current one
       await client.Page.addScriptToEvaluateOnNewDocument({ source: CURSOR_SCRIPT });
       await client.Runtime.evaluate({ expression: CURSOR_SCRIPT }).catch(() => {});
-      const { result } = await client.Runtime.evaluate({
-        expression: '({ w: innerWidth, h: innerHeight })',
-        returnByValue: true,
-      });
-      if (result?.value?.w) this.#viewport = result.value;
       this.#client = client;
+      await this.refreshViewport();
+
+      // Single-window policy: under cage a popup window shrinks/steals the
+      // screen and the remote keeps driving the (now tiny) main window.
+      // Adopt the popup's URL into the main page and close the extra.
+      await client.Target.setDiscoverTargets({ discover: true });
+      client.on('Target.targetCreated', ({ targetInfo }) => {
+        if (targetInfo.type !== 'page') return;
+        if (targetInfo.targetId === page.id) return;
+        if (targetInfo.url.startsWith('devtools://')) return;
+        // give the popup a moment to land on its real URL
+        setTimeout(() => this.#adoptPopup(targetInfo.targetId), 800);
+      });
+      // heal pre-existing extras (e.g. a popup opened before a restart)
+      for (const extra of targets) {
+        if (extra.type === 'page' && extra.id !== page.id && !extra.url.startsWith('devtools://')) {
+          setTimeout(() => this.#adoptPopup(extra.id), 800);
+        }
+      }
+
       this.emit('connected');
     } catch {
       this.#schedule();
@@ -170,6 +185,38 @@ export class TvBrowser extends EventEmitter {
 
   get viewport() {
     return this.#viewport;
+  }
+
+  // The window can be resized under us (popup tiling, mode changes):
+  // re-read the real layout viewport; ignore degenerate transient sizes.
+  async refreshViewport() {
+    const c = this.#client;
+    if (!c) return;
+    try {
+      const { cssLayoutViewport } = await c.Page.getLayoutMetrics();
+      const w = cssLayoutViewport?.clientWidth;
+      const h = cssLayoutViewport?.clientHeight;
+      if (w >= 320 && h >= 240) this.#viewport = { w, h };
+    } catch {
+      /* transient CDP hiccup */
+    }
+  }
+
+  async #adoptPopup(id) {
+    try {
+      const targets = await CDP.List({ host: this.#host, port: this.#port });
+      const popup = targets.find((x) => x.id === id && x.type === 'page');
+      if (!popup) return;
+      const url =
+        popup.url && !popup.url.startsWith('about:') && !popup.url.startsWith('chrome')
+          ? popup.url
+          : null;
+      await CDP.Close({ host: this.#host, port: this.#port, id });
+      if (url) this.emit('popup', url);
+      await this.refreshViewport();
+    } catch {
+      /* popup already gone */
+    }
   }
 
   async mouseMove(x, y) {
