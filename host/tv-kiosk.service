@@ -1,0 +1,30 @@
+[Unit]
+Description=TV Hub kiosk (cage + browser)
+After=remote-fs.target systemd-user-sessions.service sound.target network-online.target nss-lookup.target docker.service
+Wants=network-online.target
+# Only one process at a time can hold the DRM master on card0: starting
+# this stops the tty1 getty
+Conflicts=getty@tty1.service
+
+[Service]
+# @TVHUB_USER@ / @TVHUB_RUN@ are filled in by host/install.sh
+User=@TVHUB_USER@
+Group=@TVHUB_USER@
+SupplementaryGroups=video render input audio
+# logind session on the console -> DRM (card0) + input via seat0
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+ExecStart=@TVHUB_RUN@
+Restart=always
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

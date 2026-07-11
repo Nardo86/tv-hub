@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b0d12">
+  <title>TV Hub — Telecomando</title>
+  <link rel="manifest" href="/remote/manifest.webmanifest">
+  <link rel="icon" href="/remote/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/remote/remote.css">
+</head>
+<body>
+  <header>
+    <span id="dot" class="dot off"></span>
+    <h1>TV Hub</h1>
+    <span id="now"></span>
+  </header>
+
+  <nav id="profilesBar" aria-label="Profili" hidden></nav>
+
+  <nav id="tilesBar" aria-label="Applicazioni">
+    <div id="tiles" class="collapsed"></div>
+    <button id="tilesMore" aria-label="Mostra tutte" hidden>▾</button>
+  </nav>
+
+  <div class="modes" role="tablist">
+    <button id="modeDpad" class="mode active">D-pad</button>
+    <button id="modeTrack" class="mode">Trackpad</button>
+  </div>
+
+  <section class="dpad" id="dpadPanel" aria-label="Navigazione">
+    <div></div>
+    <button class="pad" data-key="up" aria-label="Su">▲</button>
+    <div></div>
+    <button class="pad" data-key="left" aria-label="Sinistra">◀</button>
+    <button class="pad ok" data-key="ok" aria-label="OK">OK</button>
+    <button class="pad" data-key="right" aria-label="Destra">▶</button>
+    <div></div>
+    <button class="pad" data-key="down" aria-label="Giù">▼</button>
+    <div></div>
+  </section>
+
+  <section id="trackPanel" aria-label="Trackpad" hidden>
+    <div id="touchpad"><span>trascina per muovere · tocca per cliccare</span></div>
+    <div id="scrollStrip" aria-label="Scorri">⇅</div>
+  </section>
+
+  <section class="row">
+    <button class="bar" data-key="back">⟵ Indietro</button>
+    <button class="bar" id="home">⌂ Home</button>
+    <button class="bar" data-key="playpause">⏯</button>
+  </section>
+
+  <section class="row send">
+    <input id="url" type="url" inputmode="url" placeholder="Incolla un link (YouTube, ecc.)" autocomplete="off">
+    <button class="bar accent" id="sendUrl">Invia</button>
+  </section>
+
+  <section class="row send">
+    <input id="text" type="text" placeholder="Scrivi sulla TV (campi di ricerca)" autocomplete="off">
+    <button class="bar" id="sendText">Digita</button>
+  </section>
+
+  <div id="toast" hidden></div>
+
+  <script src="/remote/remote.js"></script>
+</body>
+</html>

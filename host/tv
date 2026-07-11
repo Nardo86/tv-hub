@@ -1,0 +1,14 @@
+#!/bin/sh
+# tv — switch what drives the living-room TV
+case "${1:-}" in
+    on|kiosk)  exec sudo systemctl start tv-kiosk ;;
+    off)       exec sudo systemctl stop tv-kiosk ;;
+    status)
+        printf 'tv-kiosk: %s\n' "$(systemctl is-active tv-kiosk)"
+        curl -fsS -m2 http://127.0.0.1:8077/api/state 2>/dev/null && echo
+        ;;
+    *)
+        echo "usage: tv on|off|status" >&2
+        exit 1
+        ;;
+esac

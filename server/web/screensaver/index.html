@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TV Hub — Screensaver</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #000;
+      color: #e8eaf0;
+      font-family: system-ui, "Noto Sans", sans-serif;
+      overflow: hidden;
+      cursor: none;
+      -webkit-user-select: none; user-select: none;
+    }
+    .layer {
+      position: fixed; inset: 0;
+      opacity: 0;
+      transition: opacity 2s ease;
+      background: center / contain no-repeat;
+    }
+    /* blurred cover backdrop behind the letterboxed photo */
+    .layer::before {
+      content: '';
+      position: absolute; inset: 0;
+      z-index: -1;
+      background: center / cover no-repeat;
+      background-image: inherit;
+      filter: blur(40px) brightness(0.35);
+      transform: scale(1.1);
+    }
+    .layer.show { opacity: 1; }
+
+    #clock {
+      position: fixed; right: 3vw; bottom: 3vh;
+      font-size: 3.5vw; font-weight: 300;
+      text-shadow: 0 2px 12px rgba(0,0,0,.8);
+    }
+    body.noimages #clock {
+      inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12vw;
+    }
+  </style>
+</head>
+<body>
+  <div class="layer" id="layerA"></div>
+  <div class="layer" id="layerB"></div>
+  <div id="clock">--:--</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function tick() {
+        var d = new Date();
+        document.getElementById('clock').textContent =
+          String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      tick();
+      setInterval(tick, 15000);
+
+      var layers = [document.getElementById('layerA'), document.getElementById('layerB')];
+      var current = 0;
+      var n = 0;
+      var failures = 0;
+
+      function next() {
+        n += 1;
+        var img = new Image();
+        img.onload = function () {
+          failures = 0;
+          document.body.classList.remove('noimages');
+          var back = 1 - current;
+          layers[back].style.backgroundImage = 'url("' + img.src + '")';
+          layers[back].classList.add('show');
+          layers[current].classList.remove('show');
+          current = back;
+        };
+        img.onerror = function () {
+          failures += 1;
+          if (failures >= 2) document.body.classList.add('noimages');
+        };
+        img.src = '/carousel/image?n=' + n;
+      }
+
+      fetch('/api/config')
+        .then(function (r) { return r.json(); })
+        .then(function (cfg) {
+          var interval = (cfg.screensaver && cfg.screensaver.intervalSeconds || 12) * 1000;
+          if (!cfg.carouselConfigured) {
+            document.body.classList.add('noimages');
+            return;
+          }
+          next();
+          setInterval(next, interval);
+        })
+        .catch(function () { document.body.classList.add('noimages'); });
+    })();
+  </script>
+</body>
+</html>

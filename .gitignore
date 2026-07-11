@@ -1,0 +1,4 @@
+# deployment config (contains the Immich API key)
+config/
+node_modules/
+*.log

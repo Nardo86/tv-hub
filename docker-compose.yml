@@ -1,0 +1,18 @@
+# host networking is required: the server must reach the kiosk's CDP
+# endpoint on 127.0.0.1:9222, which Chromium binds to loopback only.
+services:
+  tv-hub:
+    build: .
+    image: tv-hub:latest
+    container_name: tv-hub
+    network_mode: host
+    environment:
+      - TZ=Europe/Rome
+    volumes:
+      # directory (not single file) so the future tile-editing UI can
+      # atomically rewrite config.yaml without breaking the bind mount
+      - ./config:/app/config
+      # uncomment to feed the carousel from a local photo folder
+      # (sources.folder.path: /photos in config.yaml)
+      # - /path/to/photos:/photos:ro
+    restart: unless-stopped

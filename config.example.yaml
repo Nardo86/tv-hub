@@ -1,0 +1,102 @@
+# tv-hub configuration
+# Copy to config/config.yaml and adjust.
+
+server:
+  port: 8077            # web server: launcher, phone remote, API
+  # lanHost: 192.168.1.10   # IP shown to phones (default: auto-detected)
+
+cdp:                    # Chromium DevTools endpoint of the host kiosk
+  host: 127.0.0.1
+  port: 9222
+
+# Tiles shown on the TV launcher and on the phone remote.
+# ANY website can be added as an "app". Per-tile optional settings:
+#   sub:        small subtitle under the name
+#   color:      accent color of the tile
+#   icon:       emoji or short text shown big on the tile
+#   userAgent:  spoofed user agent for this site (YouTube TV requires one)
+#   keys.back:  key sent by the remote Back button on this site (escape | backspace)
+tiles:
+  - name: YouTube
+    sub: Cast from your phone
+    url: https://www.youtube.com/tv
+    color: "#ff3d3d"
+    icon: "▶"
+    userAgent: "Mozilla/5.0 (PS4; Leanback Shell) Cobalt/26.lts.0-qa; compatible"
+
+  - name: Emby
+    sub: Movies & shows
+    url: http://192.168.1.10:8096
+    color: "#52b54b"
+    icon: "🎬"
+    keys:
+      back: backspace
+
+  - name: Photos
+    sub: Immich
+    url: http://192.168.1.10:2283
+    color: "#7c6cff"
+    icon: "🖼"
+
+  # DRM sites work with Brave (installs Widevine on first visit; ~720p on
+  # Linux). Their web UIs want a pointer: use the remote's Trackpad mode.
+  # - name: Netflix
+  #   url: https://www.netflix.com
+  #   color: "#e50914"
+  #   icon: "🍿"
+
+# Profiles: each person gets their own browser profile — separate cookies,
+# YouTube/Google account (own phone pairing), Netflix profile, Emby user —
+# and optionally their own tiles and screensaver source. Switching restarts
+# the kiosk browser (~8s). Omit the block entirely for single-user mode.
+# The pre-profiles sessions live in the browser profile named "Default":
+# give `directory: Default` to the person who should inherit them.
+# profiles:
+#   - name: Alice
+#     icon: "👩"
+#     color: "#c05580"
+#     directory: Default        # optional: inherit existing logins
+#   - name: Bob
+#     icon: "🧔"
+#     color: "#4b71b5"
+#     tiles:                    # optional: own tile list (default: global)
+#       - { name: YouTube, url: "https://www.youtube.com/tv", ... }
+#     screensaver:
+#       source: photos-bob     # optional: own carousel source (see sources)
+
+idle:
+  timeoutMinutes: 10    # inactivity before the screensaver kicks in; 0 disables it.
+                        # A playing video always postpones the screensaver.
+
+screensaver:
+  url: ""               # override: any external page (e.g. an immich-kiosk
+                        # instance). Empty = built-in carousel (/screensaver).
+  intervalSeconds: 12   # crossfade interval of the built-in carousel
+  source: immich        # which photo source feeds the carousel; one name or
+                        # a list, e.g. [immich, folder]
+
+# Source entries can have any name with an explicit `type:` (so different
+# profiles can point at different albums); an entry simply named
+# immich/gphotos/folder needs no type.
+sources:
+  immich:               # Immich REST API via server-side proxy (the key
+    url: http://192.168.1.10:2283          # never reaches the browser)
+    apiKey: ""          # Immich web -> Account settings -> API keys
+    albumName: ""       # album by name (easiest)…
+    albumId: ""         # …or by UUID (takes precedence)
+
+  # photos-bob:
+  #   type: immich
+  #   url: http://192.168.1.10:2283
+  #   apiKey: "..."
+  #   albumName: "Bob"
+
+  gphotos:              # Google Photos via a PUBLIC shared-album link.
+    sharedAlbumUrl: ""  # https://photos.app.goo.gl/… — no API key needed.
+                        # EXPERIMENTAL: scrapes the share page (the Photos
+                        # API stopped allowing library reads in 2025);
+                        # Google may change the markup at any time.
+
+  folder:               # local folder — the universal fallback: anything
+    path: ""            # that syncs photos to disk works. e.g. /photos,
+                        # bind-mounted in docker-compose.yml
