@@ -205,6 +205,34 @@ async function handleMouse(msg) {
   idle.touch();
 }
 
+// Media controls drive the page's <video> element directly — the same
+// gesture works on YouTube, Emby and Netflix regardless of their own
+// keyboard shortcuts. Volume here is the player's software volume; the
+// TV remote still owns the real output volume.
+const MEDIA_JS = {
+  playpause: 'v.paused ? v.play() : v.pause()',
+  back: 'v.currentTime = Math.max(0, v.currentTime - 10)',
+  forward: 'v.currentTime += 10',
+  volup: 'v.muted = false; v.volume = Math.min(1, Math.round((v.volume + 0.1) * 10) / 10)',
+  voldown: 'v.volume = Math.max(0, Math.round((v.volume - 0.1) * 10) / 10)',
+  mute: 'v.muted = !v.muted',
+};
+
+async function mediaCommand(action) {
+  if (idle.active) return idle.wake();
+  const body = MEDIA_JS[action];
+  if (!body) throw httpError(400, `${t('unknownCommand')}: media/${action}`);
+  const outcome = await tv.evaluate(`(() => {
+    const vids = [...document.querySelectorAll('video')];
+    const v = vids.find((x) => !x.paused && !x.ended) || vids[0];
+    if (!v) return 'novideo';
+    ${body};
+    return 'ok';
+  })()`);
+  idle.touch();
+  if (outcome === 'novideo') throw httpError(409, t('noVideo'));
+}
+
 async function typeText(text) {
   const t = String(text ?? '');
   if (!t) return;
@@ -225,6 +253,8 @@ async function handleCommand(msg) {
       return typeText(msg.text);
     case 'mouse':
       return handleMouse(msg);
+    case 'media':
+      return mediaCommand(msg.action);
     case 'profile':
       return switchProfile(msg.name);
     default:

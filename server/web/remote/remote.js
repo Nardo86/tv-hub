@@ -92,23 +92,43 @@
     send({ type: 'home' });
   });
 
-  /* D-pad ⇄ Trackpad ---------------------------------------------------- */
-  var dpadPanel = document.getElementById('dpadPanel');
-  var trackPanel = document.getElementById('trackPanel');
-  var modeDpad = document.getElementById('modeDpad');
-  var modeTrack = document.getElementById('modeTrack');
+  /* D-pad / Trackpad / Media --------------------------------------------- */
+  var PANELS = {
+    dpad: document.getElementById('dpadPanel'),
+    track: document.getElementById('trackPanel'),
+    media: document.getElementById('mediaPanel'),
+  };
 
   function setMode(mode) {
-    var track = mode === 'track';
-    dpadPanel.hidden = track;
-    trackPanel.hidden = !track;
-    modeDpad.classList.toggle('active', !track);
-    modeTrack.classList.toggle('active', track);
+    if (!PANELS[mode]) mode = 'dpad';
+    Object.keys(PANELS).forEach(function (k) { PANELS[k].hidden = k !== mode; });
+    document.querySelectorAll('.modes .mode').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
     try { localStorage.setItem('tvhub-mode', mode); } catch (e) {}
   }
-  modeDpad.addEventListener('click', function () { setMode('dpad'); });
-  modeTrack.addEventListener('click', function () { setMode('track'); });
-  try { if (localStorage.getItem('tvhub-mode') === 'track') setMode('track'); } catch (e) {}
+  document.querySelectorAll('.modes .mode').forEach(function (b) {
+    b.addEventListener('click', function () { setMode(b.dataset.mode); });
+  });
+  try {
+    setMode(location.hash.slice(1) || localStorage.getItem('tvhub-mode') || 'dpad');
+  } catch (e) {}
+
+  /* Media buttons: <video> control server-side; hold repeats seek/volume */
+  var mediaRepeat = null;
+  document.querySelectorAll('button[data-media]').forEach(function (b) {
+    var action = b.dataset.media;
+    b.addEventListener('click', function () { send({ type: 'media', action: action }); });
+    if (action !== 'playpause' && action !== 'mute') {
+      b.addEventListener('pointerdown', function () {
+        clearInterval(mediaRepeat);
+        mediaRepeat = setInterval(function () { send({ type: 'media', action: action }, true); }, 350);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+        b.addEventListener(ev, function () { clearInterval(mediaRepeat); });
+      });
+    }
+  });
 
   /* Trackpad: relative deltas, coalesced at ~30Hz; a tap is a click. ----- */
   var SENS = 2.2;

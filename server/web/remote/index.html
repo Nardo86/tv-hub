@@ -24,8 +24,9 @@
   </nav>
 
   <div class="modes" role="tablist">
-    <button id="modeDpad" class="mode active">D-pad</button>
-    <button id="modeTrack" class="mode" data-i18n="trackpad">Trackpad</button>
+    <button class="mode active" data-mode="dpad">D-pad</button>
+    <button class="mode" data-mode="track" data-i18n="trackpad">Trackpad</button>
+    <button class="mode" data-mode="media">Media</button>
   </div>
 
   <section class="dpad" id="dpadPanel" aria-label="Navigation">
@@ -45,10 +46,19 @@
     <div id="scrollStrip" data-i18n-aria="scroll" aria-label="Scroll">⇅</div>
   </section>
 
+  <section id="mediaPanel" class="mediagrid" aria-label="Media" hidden>
+    <button class="pad" data-media="back" data-i18n-aria="seekBack" aria-label="Back 10s">⏪</button>
+    <button class="pad ok" data-media="playpause" data-i18n-aria="playPause" aria-label="Play/Pause">⏯</button>
+    <button class="pad" data-media="forward" data-i18n-aria="seekForward" aria-label="Forward 10s">⏩</button>
+    <button class="pad" data-media="voldown" data-i18n-aria="volDown" aria-label="Volume down">🔉</button>
+    <button class="pad" data-media="mute" data-i18n-aria="mute" aria-label="Mute">🔇</button>
+    <button class="pad" data-media="volup" data-i18n-aria="volUp" aria-label="Volume up">🔊</button>
+  </section>
+
   <section class="row">
     <button class="bar" data-key="back" data-i18n="back">⟵ Back</button>
     <button class="bar" id="home" data-i18n="home">⌂ Home</button>
-    <button class="bar" data-key="playpause">⏯</button>
+    <button class="bar" data-media="playpause">⏯</button>
   </section>
 
   <section class="row send">

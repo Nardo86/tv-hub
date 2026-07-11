@@ -22,6 +22,8 @@ window.TVHUB_I18N = (function () {
       switching: 'Switching profile…',
       up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'OK',
       showAll: 'Show all', scroll: 'Scroll',
+      playPause: 'Play/Pause', seekBack: 'Back 10 seconds', seekForward: 'Forward 10 seconds',
+      volUp: 'Volume up', volDown: 'Volume down', mute: 'Mute',
     },
     it: {
       back: '⟵ Indietro',
@@ -38,6 +40,8 @@ window.TVHUB_I18N = (function () {
       switching: 'Cambio profilo…',
       up: 'Su', down: 'Giù', left: 'Sinistra', right: 'Destra', ok: 'OK',
       showAll: 'Mostra tutte', scroll: 'Scorri',
+      playPause: 'Play/Pausa', seekBack: 'Indietro di 10 secondi', seekForward: 'Avanti di 10 secondi',
+      volUp: 'Alza il volume', volDown: 'Abbassa il volume', mute: 'Muto',
     },
     es: {
       back: '⟵ Atrás',
@@ -54,6 +58,8 @@ window.TVHUB_I18N = (function () {
       switching: 'Cambiando de perfil…',
       up: 'Arriba', down: 'Abajo', left: 'Izquierda', right: 'Derecha', ok: 'OK',
       showAll: 'Mostrar todo', scroll: 'Desplazar',
+      playPause: 'Reproducir/Pausar', seekBack: 'Atrás 10 segundos', seekForward: 'Adelante 10 segundos',
+      volUp: 'Subir volumen', volDown: 'Bajar volumen', mute: 'Silenciar',
     },
     de: {
       back: '⟵ Zurück',
@@ -70,6 +76,8 @@ window.TVHUB_I18N = (function () {
       switching: 'Profilwechsel…',
       up: 'Hoch', down: 'Runter', left: 'Links', right: 'Rechts', ok: 'OK',
       showAll: 'Alle anzeigen', scroll: 'Scrollen',
+      playPause: 'Wiedergabe/Pause', seekBack: '10 Sekunden zurück', seekForward: '10 Sekunden vor',
+      volUp: 'Lauter', volDown: 'Leiser', mute: 'Stumm',
     },
     fr: {
       back: '⟵ Retour',
@@ -86,6 +94,8 @@ window.TVHUB_I18N = (function () {
       switching: 'Changement de profil…',
       up: 'Haut', down: 'Bas', left: 'Gauche', right: 'Droite', ok: 'OK',
       showAll: 'Tout afficher', scroll: 'Défiler',
+      playPause: 'Lecture/Pause', seekBack: 'Reculer de 10 secondes', seekForward: 'Avancer de 10 secondes',
+      volUp: 'Volume +', volDown: 'Volume −', mute: 'Muet',
     },
     pt: {
       back: '⟵ Voltar',
@@ -102,6 +112,8 @@ window.TVHUB_I18N = (function () {
       switching: 'Trocando de perfil…',
       up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita', ok: 'OK',
       showAll: 'Mostrar tudo', scroll: 'Rolar',
+      playPause: 'Reproduzir/Pausar', seekBack: 'Voltar 10 segundos', seekForward: 'Avançar 10 segundos',
+      volUp: 'Aumentar volume', volDown: 'Diminuir volume', mute: 'Mudo',
     },
   };
 

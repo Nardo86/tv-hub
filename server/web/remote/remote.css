@@ -97,6 +97,17 @@ button.mode.active { color: #e8eaf0; background: #171a22; border-color: #3a4256;
   max-height: 46vh;
 }
 #trackPanel[hidden] { display: none; }
+
+.mediagrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+  aspect-ratio: 3 / 2;
+  max-height: 46vh;
+}
+.mediagrid[hidden] { display: none; }
+.mediagrid .pad { font-size: 1.8rem; }
 #touchpad {
   flex: 1;
   display: flex; align-items: center; justify-content: center;

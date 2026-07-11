@@ -244,6 +244,16 @@ export class TvBrowser extends EventEmitter {
     await c.Browser.close();
   }
 
+  async evaluate(expression) {
+    const c = this.#mustClient();
+    const { result, exceptionDetails } = await c.Runtime.evaluate({
+      expression,
+      returnByValue: true,
+    });
+    if (exceptionDetails) throw new Error(exceptionDetails.text || 'evaluate failed');
+    return result?.value;
+  }
+
   async isVideoPlaying() {
     const c = this.#client;
     if (!c) return false;

@@ -14,6 +14,7 @@ const STRINGS = {
     noProfiles: 'no profiles configured',
     missingUrl: 'missing url',
     noPhotoSource: 'no photo source configured (or empty)',
+    noVideo: 'no video playing',
   },
   it: {
     kioskOffline: 'kiosk non collegato (CDP giù)',
@@ -25,6 +26,7 @@ const STRINGS = {
     noProfiles: 'nessun profilo configurato',
     missingUrl: 'url mancante',
     noPhotoSource: 'nessuna sorgente foto configurata (o vuota)',
+    noVideo: 'nessun video in riproduzione',
   },
   es: {
     kioskOffline: 'kiosko no conectado (CDP caído)',
@@ -36,6 +38,7 @@ const STRINGS = {
     noProfiles: 'ningún perfil configurado',
     missingUrl: 'falta la url',
     noPhotoSource: 'ninguna fuente de fotos configurada (o vacía)',
+    noVideo: 'no hay ningún vídeo en reproducción',
   },
   de: {
     kioskOffline: 'Kiosk nicht verbunden (CDP down)',
@@ -47,6 +50,7 @@ const STRINGS = {
     noProfiles: 'keine Profile konfiguriert',
     missingUrl: 'URL fehlt',
     noPhotoSource: 'keine Fotoquelle konfiguriert (oder leer)',
+    noVideo: 'kein Video läuft',
   },
   fr: {
     kioskOffline: 'kiosque non connecté (CDP down)',
@@ -58,6 +62,7 @@ const STRINGS = {
     noProfiles: 'aucun profil configuré',
     missingUrl: 'url manquante',
     noPhotoSource: 'aucune source de photos configurée (ou vide)',
+    noVideo: 'aucune vidéo en cours',
   },
   pt: {
     kioskOffline: 'kiosk não conectado (CDP fora)',
@@ -69,6 +74,7 @@ const STRINGS = {
     noProfiles: 'nenhum perfil configurado',
     missingUrl: 'falta a url',
     noPhotoSource: 'nenhuma fonte de fotos configurada (ou vazia)',
+    noVideo: 'nenhum vídeo em reprodução',
   },
 };
 
