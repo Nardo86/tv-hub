@@ -1,4 +1,7 @@
 # deployment config (contains the Immich API key)
 config/
+# deployment-specific compose tweaks and local photo library
+docker-compose.override.yml
+photos/
 node_modules/
 *.log
