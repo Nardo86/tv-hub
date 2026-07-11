@@ -1,6 +1,8 @@
 import { EventEmitter } from 'node:events';
 import CDP from 'chrome-remote-interface';
 
+import { t } from './i18n.js';
+
 const POLL_MS = 2000;
 
 // Empty client-hint metadata: sites like YouTube check Sec-CH-UA and would
@@ -16,7 +18,7 @@ const TV_UA_METADATA = {
 };
 
 function offline() {
-  return Object.assign(new Error('kiosk non collegato (CDP giù)'), { statusCode: 503 });
+  return Object.assign(new Error(t('kioskOffline')), { statusCode: 503 });
 }
 
 // Injected into every document: CDP mouse events fire regular DOM

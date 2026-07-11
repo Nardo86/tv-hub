@@ -6,6 +6,7 @@ export const CONFIG_PATH =
   process.env.CONFIG_PATH || path.resolve(process.cwd(), 'config/config.yaml');
 
 const DEFAULTS = {
+  language: 'auto', // auto = per-device browser language; or en|it|es|de|fr|pt
   server: { port: 8077 },
   cdp: { host: '127.0.0.1', port: 9222 },
   tiles: [],

@@ -5,6 +5,9 @@
 
   var ws = null;
   var state = { tvConnected: false, tile: null, screensaver: false };
+  // browser language first; re-resolved once the config arrives
+  var t = TVHUB_I18N.make();
+  TVHUB_I18N.apply(t);
 
   function send(msg, quiet) {
     if (!quiet && navigator.vibrate) navigator.vibrate(12);
@@ -18,7 +21,7 @@
       })
         .then(function (r) { return r.json(); })
         .then(function (j) { if (j.error) toast(j.error); })
-        .catch(function () { toast('server non raggiungibile'); });
+        .catch(function () { toast(t('serverUnreachable')); });
     }
   }
 
@@ -184,6 +187,8 @@
     .then(function (r) { return r.json(); })
     .then(function (cfg) {
       renderedProfile = cfg.activeProfile;
+      t = TVHUB_I18N.make(cfg.language);
+      TVHUB_I18N.apply(t);
       if (cfg.profiles && cfg.profiles.length) {
         var bar = document.getElementById('profilesBar');
         bar.innerHTML = '';
@@ -196,7 +201,7 @@
           b.addEventListener('click', function () {
             if (b.classList.contains('active')) return;
             send({ type: 'profile', name: p.name });
-            toast('La TV cambia profilo, attendi qualche secondo…');
+            toast(t('profileToast'));
           });
           bar.appendChild(b);
         });

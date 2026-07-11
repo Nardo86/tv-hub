@@ -99,6 +99,10 @@ switch the kiosk to Brave.
 Everything is in `config/config.yaml`; `config.example.yaml` is the
 commented reference. Highlights:
 
+- **Language**: `language: auto` (default) gives every device its own
+  browser language — guests included; set `en|it|es|de|fr|pt` to pin one
+  everywhere. Adding a language is one object in `server/web/shared/i18n.js`
+  (plus its server twin) — PRs welcome.
 - **Tiles** are just `{name, url}` plus optional accents: a spoofed
   `userAgent` (YouTube's TV UI needs one — the working string is in the
   example, tracked from [VacuumTube](https://github.com/shy1132/VacuumTube)
@@ -161,7 +165,7 @@ comfortable; a Pi 4 will struggle with 1080p60 VP9 software decode.
 - HTTPS behind a reverse proxy → installable PWA remote + Android share
   sheet ("share to TV"; the `/share` endpoint is already in place)
 - Tile editor on the phone remote (config write-back is already atomic)
-- UI strings are currently Italian — trivial to edit, i18n PRs welcome
+- More languages (en/it/es/de/fr/pt built in — one object per language)
 
 ## Contributing & support
 

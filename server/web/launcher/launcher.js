@@ -8,13 +8,14 @@
   var chips = [];
   var chipIdx = 0;
   var zone = 'tiles'; // 'profiles' | 'tiles'
+  var t = TVHUB_I18N.make(); // re-resolved once the config arrives
 
   function tick() {
     var d = new Date();
     document.getElementById('clock').textContent =
       String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     document.getElementById('date').textContent =
-      d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+      d.toLocaleDateString(t.lang, { weekday: 'long', day: 'numeric', month: 'long' });
   }
   tick();
   setInterval(tick, 15000);
@@ -72,6 +73,9 @@
   }
 
   function render(cfg) {
+    t = TVHUB_I18N.make(cfg.language);
+    TVHUB_I18N.apply(t);
+    tick();
     renderProfiles(cfg);
     var grid = document.getElementById('grid');
     grid.innerHTML = '';
@@ -99,7 +103,7 @@
     focusTile(0);
 
     document.getElementById('hint').textContent =
-      cfg.remoteUrl ? 'Telecomando: ' + cfg.remoteUrl : '';
+      cfg.remoteUrl ? t('remoteHint') + cfg.remoteUrl : '';
 
     if (cfg.carouselConfigured) startBackground();
   }

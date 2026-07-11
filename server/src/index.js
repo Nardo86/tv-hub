@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
 
 import { loadConfig, loadState, saveState } from './config.js';
+import { setLanguage, t } from './i18n.js';
 import { TvBrowser } from './cdp.js';
 import { KEY_DEFS, backKeyFor } from './keys.js';
 import { createCarousels } from './sources/index.js';
@@ -15,6 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(__dirname, '../web');
 
 const cfg = loadConfig();
+setLanguage(cfg.language === 'auto' ? 'en' : cfg.language);
 const PORT = cfg.server.port;
 // The kiosk browser runs on the same machine: this is how *it* reaches us.
 const LOCAL_BASE = `http://127.0.0.1:${PORT}`;
@@ -63,9 +65,9 @@ function profileDirectory() {
 }
 
 async function switchProfile(name) {
-  if (!HAS_PROFILES) throw httpError(400, 'nessun profilo configurato');
-  const p = cfg.profiles.find((t) => t.name === name);
-  if (!p) throw httpError(404, `profilo sconosciuto: ${name}`);
+  if (!HAS_PROFILES) throw httpError(400, t('noProfiles'));
+  const p = cfg.profiles.find((x) => x.name === name);
+  if (!p) throw httpError(404, `${t('unknownProfile')}: ${name}`);
   if (p.name === activeProfile) return;
   activeProfile = p.name;
   saveState({ ...loadState(), activeProfile: p.name });
@@ -98,8 +100,8 @@ function httpError(statusCode, message) {
 }
 
 async function openTile(name) {
-  const tile = activeTiles().find((t) => t.name === name);
-  if (!tile) throw httpError(404, `tile sconosciuta: ${name}`);
+  const tile = activeTiles().find((x) => x.name === name);
+  if (!tile) throw httpError(404, `${t('unknownTile')}: ${name}`);
   await tv.navigate(tile.url, { userAgent: tile.userAgent });
   currentTile = tile;
   lastUrl = tile.url;
@@ -139,7 +141,7 @@ function youTubeTile() {
 
 async function openUrl(raw) {
   let target = String(raw || '').trim();
-  if (!target) throw httpError(400, 'url mancante');
+  if (!target) throw httpError(400, t('missingUrl'));
   // brave:// e chrome:// servono per pagine interne (es. il toggle Widevine)
   if (!/^(https?|chrome|brave):\/\//i.test(target)) target = `https://${target}`;
 
@@ -173,7 +175,7 @@ async function pressKey(name) {
   // While the screensaver is up, the first key only wakes the TV.
   if (idle.active) return idle.wake();
   const def = name === 'back' ? backKeyFor(currentTile) : KEY_DEFS[name];
-  if (!def) throw httpError(400, `tasto sconosciuto: ${name}`);
+  if (!def) throw httpError(400, `${t('unknownKey')}: ${name}`);
   await tv.sendKey(def);
   idle.touch();
 }
@@ -198,7 +200,7 @@ async function handleMouse(msg) {
       await tv.mouseWheel(cursor.x, cursor.y, Number(msg.dy) || 0);
       break;
     default:
-      throw httpError(400, `azione mouse sconosciuta: ${msg.action}`);
+      throw httpError(400, `${t('unknownMouse')}: ${msg.action}`);
   }
   idle.touch();
 }
@@ -226,7 +228,7 @@ async function handleCommand(msg) {
     case 'profile':
       return switchProfile(msg.name);
     default:
-      throw httpError(400, `comando sconosciuto: ${msg?.type}`);
+      throw httpError(400, `${t('unknownCommand')}: ${msg?.type}`);
   }
 }
 
@@ -351,6 +353,7 @@ function publicConfig() {
     tiles: activeTiles().map(({ name, sub, color, icon, url }) => ({ name, sub, color, icon, url })),
     profiles: cfg.profiles.map(({ name, icon, color }) => ({ name, icon, color })),
     activeProfile,
+    language: cfg.language,
     remoteUrl: remoteUrl(),
     carouselConfigured: activeCarousel().configured,
     screensaver: { intervalSeconds: cfg.screensaver.intervalSeconds },
@@ -359,8 +362,7 @@ function publicConfig() {
 
 async function serveCarousel(res) {
   const img = await activeCarousel().randomImage();
-  if (!img)
-    return sendJson(res, 404, { error: 'nessuna sorgente foto configurata o vuota' });
+  if (!img) return sendJson(res, 404, { error: t('noPhotoSource') });
   res.writeHead(200, {
     'content-type': img.contentType,
     'cache-control': 'no-store',

@@ -1,6 +1,10 @@
 # tv-hub configuration
 # Copy to config/config.yaml and adjust.
 
+language: auto          # UI language: auto | en | it | es | de | fr | pt
+                        # auto = each device uses its own browser language
+                        # (an explicit value pins TV launcher and remotes)
+
 server:
   port: 8077            # web server: launcher, phone remote, API
   # lanHost: 192.168.1.10   # IP shown to phones (default: auto-detected)
