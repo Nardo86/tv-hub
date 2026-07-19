@@ -20,17 +20,28 @@
       position: fixed; inset: 0;
       opacity: 0;
       transition: opacity 2s ease;
-      background: center / contain no-repeat;
     }
-    /* blurred cover backdrop behind the letterboxed photo */
-    .layer::before {
+    /* Two stacked pseudo-elements, both inheriting the layer's image.
+       ::before paints first (behind) = blurred cover backdrop;
+       ::after paints last (in front) = sharp letterboxed photo.
+       Paint order handles the depth, so no negative z-index is needed —
+       position:fixed makes .layer its own stacking context, which is why
+       a z-index:-1 child could never sit behind the layer's own background. */
+    .layer::before,
+    .layer::after {
       content: '';
       position: absolute; inset: 0;
-      z-index: -1;
-      background: center / cover no-repeat;
       background-image: inherit;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .layer::before {
+      background-size: cover;
       filter: blur(40px) brightness(0.35);
       transform: scale(1.1);
+    }
+    .layer::after {
+      background-size: contain;
     }
     .layer.show { opacity: 1; }
 
