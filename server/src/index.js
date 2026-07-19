@@ -11,6 +11,7 @@ import { TvBrowser } from './cdp.js';
 import { KEY_DEFS, backKeyFor } from './keys.js';
 import { createCarousels } from './sources/index.js';
 import { IdleEngine } from './idle.js';
+import { qrSvg } from './qr.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(__dirname, '../web');
@@ -393,6 +394,7 @@ function publicConfig() {
     activeProfile,
     language: cfg.language,
     remoteUrl: remoteUrl(),
+    remoteQr: qrSvg(remoteUrl()),
     carouselConfigured: activeCarousel().configured,
     screensaver: { intervalSeconds: cfg.screensaver.intervalSeconds },
   };

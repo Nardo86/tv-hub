@@ -102,8 +102,16 @@
     tiles = Array.prototype.slice.call(grid.querySelectorAll('button.tile'));
     focusTile(0);
 
+    var qr = document.getElementById('qr');
     document.getElementById('hint').textContent =
       cfg.remoteUrl ? t('remoteHint') + cfg.remoteUrl : '';
+    if (cfg.remoteUrl && cfg.remoteQr) {
+      qr.innerHTML = cfg.remoteQr;
+      qr.hidden = false;
+    } else {
+      qr.innerHTML = '';
+      qr.hidden = true;
+    }
 
     if (cfg.carouselConfigured) startBackground();
   }
